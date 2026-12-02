@@ -19,10 +19,126 @@ else if (en) count <= count + 1;   // increments, wraps 1111 -> 0000
 else count <= count;                // holds present value
 
 ## Design / RTL Program
+//geditup_counter.v
+
+moduleup_counter(
+
+    input wire clk, //clock
+
+    input wire rst, //asynchronousactive-highreset
+
+    input wire en, //countenable
+
+    outputreg [3:0]count //4-bitcountoutput
+
+);
+
+   always@(posedgeclkorposedgerst)begin
+
+    if(rst)
+
+      
+     count<=4'b0000;
+
+    elseif(en)
+
+     count<=count+1'b1; //increment,wraps1111->0000
+
+    else
+
+     count<=count; //hold
+
+  end
+
+endmodule
 
 
 
 ## Testbench Program
+//gedittb7.v
+
+moduletb7;
+
+    regclk,rst,en;
+
+    wire[3:0]count;
+
+//Instantiatetheup-counter
+
+up_counteruut(
+
+    .clk(clk),
+
+    .rst(rst),
+
+    .en(en),
+
+    .count(count)
+
+);
+
+//----Clockgeneration:10time-unitperiod----
+
+initialclk=0;
+
+always#5clk=~clk;
+
+initialbegin
+
+    //----VCDdumpsetup----
+
+    $dumpfile("up_counter.vcd"); //nameoftheVCDfiletobegenerated
+
+    $dumpvars(0,tb7); //dumpallsignalsinthistestbenchhierarchy 
+
+    $monitor("Time=%0trst=%bclk=%ben=%b|count=%b(%0d)",
+
+      $time,rst,clk,en,count,count);
+
+    //----Applyasynchronousreset----
+
+    rst=1;en=0;
+
+    #7rst=0;
+
+    //----Disablecounting:countshouldholdat0----
+
+    @(negedgeclk);
+
+    @(negedgeclk);
+
+    //----Enablecountingandletitrunpastoverflow----
+
+    en=1;
+
+    repeat(18)@(negedgeclk);
+
+    //18clocks:4-bitcountwrapsaroundonce
+
+    //----Disableagainandconfirmthecountholds----
+
+    en=0;
+
+    @(negedgeclk);
+
+    @(negedgeclk);
+
+    //----Applyresetagainmid-simulation----
+
+    rst=1;
+
+    @(negedgeclk);
+
+    rst=0;en=1;
+
+    repeat(3)@(negedgeclk);
+
+    #20$finish;
+
+    end
+
+endmodule
+
 
 
 
@@ -88,6 +204,7 @@ count(next) = count + 1   (when en = 1), wrapping from 1111 to 0000
 The design was compiled and simulated using Synopsys VCS, and the functionality was verified using DVE waveform analysis, matching the expected state transition table.
 
 ## Output
+<img width="1600" height="900" alt="WhatsApp Image 2026-12-03 at 01 29 21" src="https://github.com/user-attachments/assets/e6f43d80-20df-484c-a5ae-f35ef85eff60" />
 
 
 
